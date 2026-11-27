@@ -3,7 +3,12 @@ layout: layouts/base.njk
 title: Admin
 ---
 <style>
-  section.admin-wide { max-width: none; margin: 0; }
+  section.admin-wide {
+    max-width: none;
+    margin: 0 !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
   .admin-wide .member-table { table-layout: auto; }
   .admin-wide .member-table th,
   .admin-wide .member-table td { vertical-align: top; padding: 0.75rem 1rem; }
@@ -16,17 +21,13 @@ title: Admin
   #admin-sponsors-list .member-table td:first-child { width: 5rem; }
   .member-edit-btn { margin-top: 0.4rem; cursor: pointer; }
 
-  .admin-dashboard-controls,
-  .admin-quick-nav { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-  .admin-dashboard-controls { margin: 1rem 0; }
-  .admin-dashboard-controls button,
+  .admin-quick-nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.5rem 0 0.75rem; }
   .admin-quick-nav a {
     cursor: pointer; padding: 0.55rem 1rem; border: 1px solid #4A2E5C;
     background: #fff; color: #331648; font: inherit; text-decoration: none;
   }
-  .admin-quick-nav { margin: 1rem 0 1.5rem; }
   .admin-collapse {
-    border: 1px solid #d8cbdc; border-radius: 8px; margin: 0 0 1rem;
+    border: 1px solid #d8cbdc; border-radius: 8px; margin: 0 0 0.5rem;
     background: #fff; overflow: hidden;
   }
   .admin-collapse > summary {
@@ -51,10 +52,6 @@ title: Admin
 
 <section class="page-simple page-wide admin-wide">
   <h1>Admin Dashboard</h1>
-  <div class="admin-dashboard-controls">
-    <button type="button" id="admin-expand-all">Expand All</button>
-    <button type="button" id="admin-collapse-all">Collapse All</button>
-  </div>
   <nav class="admin-quick-nav" aria-label="Admin dashboard sections">
     <a href="#admin-members-panel">Members</a>
     <a href="#admin-events-panel">Events</a>
@@ -607,17 +604,6 @@ title: Admin
   });
 
   // ---- Dashboard expand/collapse controls ----
-  function getAdminPanels() {
-    return document.querySelectorAll('#admin-members-panel, #admin-events-panel, #admin-charity-panel, #admin-sponsors-panel');
-  }
-  document.getElementById('admin-expand-all').addEventListener('click', () => {
-    getAdminPanels().forEach(panel => panel.open = true);
-    document.querySelectorAll('.admin-event-collapse').forEach(panel => panel.open = true);
-  });
-  document.getElementById('admin-collapse-all').addEventListener('click', () => {
-    getAdminPanels().forEach(panel => panel.open = false);
-    document.querySelectorAll('.admin-event-collapse').forEach(panel => panel.open = false);
-  });
   document.querySelectorAll('.admin-quick-nav a').forEach(link => link.addEventListener('click', event => {
     event.preventDefault();
     const panel = document.querySelector(link.getAttribute('href'));
