@@ -77,7 +77,7 @@ title: Member Login
     `;
   }
 
-  async function loadDirectory() {
+  async function loadDirectory(isAdmin) {
     const { data, error } = await sb.rpc('member_directory');
 
     if (error) {
@@ -93,13 +93,20 @@ title: Member Login
         <td>${esc(m.full_name)}</td>
         <td>${esc(m.diplomatic_mission)}</td>
         <td>${m.email ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : ''}</td>
-        <td>${m.phone ? `<a href="tel:${esc(String(m.phone).replace(/\s+/g, ''))}">${esc(m.phone)}</a>` : ''}</td>
+        ${isAdmin ? `<td>${m.phone ? `<a href="tel:${esc(String(m.phone).replace(/\s+/g, ''))}">${esc(m.phone)}</a>` : ''}</td>` : ''}
       </tr>
     `).join('');
 
     return `
       <table class="member-table">
-        <thead><tr><th>Name</th><th>Mission</th><th>Email</th><th>Phone</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Mission</th>
+            <th>Email</th>
+            ${isAdmin ? '<th>Phone</th>' : ''}
+          </tr>
+        </thead>
         <tbody>${rows}</tbody>
       </table>
     `;
@@ -120,13 +127,16 @@ title: Member Login
       window.location.href = '/login/';
     });
 
-    sb.rpc('is_admin').then(({ data: isAdmin }) => {
-      if (isAdmin) document.getElementById('admin-link').style.display = 'inline';
-    });
+    const { data: isAdmin, error: adminError } = await sb.rpc('is_admin');
+    const adminUser = !adminError && isAdmin === true;
+
+    if (adminUser) {
+      document.getElementById('admin-link').style.display = 'inline';
+    }
 
     const [cardHtml, directoryHtml] = await Promise.all([
       loadOwnCard(session),
-      loadDirectory(),
+      loadDirectory(adminUser),
     ]);
 
     gate.innerHTML = `
